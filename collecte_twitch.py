@@ -18,6 +18,9 @@ MAX_STREAMS_PAR_RELEVE = 5000
 MIN_SPECTATEURS = 1000
 INTERVALLE_HEURES = 4
 DUREE_JOURS = 7
+# Pour relancer une campagne de 7 jours : avancer cette date (UTC).
+# Les relevés antérieurs restent dans le CSV, mais ne comptent pas dans la durée.
+DEBUT_CAMPAGNE = datetime(2026, 12, 16, tzinfo=timezone.utc)
 FICHIER_CSV = Path(__file__).resolve().parent / 'twitch_helix_7jours.csv'
 
 ANCIENS_CHAMPS = [
@@ -115,7 +118,9 @@ def lire_csv_existant():
     slots = {ligne['scheduled_at'] for ligne in lignes if ligne.get('scheduled_at')}
     if not slots:
         raise ValueError('CSV existant sans créneau horodaté.')
-    return lignes, min(date_utc(s) for s in slots), slots
+    slots_campagne = {s for s in slots if date_utc(s) >= DEBUT_CAMPAGNE}
+    debut = min((date_utc(s) for s in slots_campagne), default=None)
+    return lignes, debut, slots_campagne
 
 
 def collecter_streams(api):
