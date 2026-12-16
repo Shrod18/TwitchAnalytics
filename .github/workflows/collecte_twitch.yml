@@ -2,7 +2,8 @@ name: Collecte Twitch Helix
 
 on:
   schedule:
-    - cron: "17 */4 * * *"  # 00:17, 04:17, ... UTC
+    # Toutes les 30 min : GitHub saute des créneaux. Le script garde environ 4 h entre deux relevés.
+    - cron: "17,47 * * * *"
   workflow_dispatch:
 
 permissions:
